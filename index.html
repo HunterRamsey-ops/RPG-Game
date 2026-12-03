@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riftbound MMO Wireframe</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Riftbound game interface">
+      <header class="topbar">
+        <div class="identity">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3 27 9v14l-11 6L5 23V9l11-6Zm0 5L9 12v9l7 4 7-4v-9l-7-4Z"/><path d="m16 8 5 3v7l-5 3-5-3v-7l5-3Z"/></svg>
+          </div>
+          <div>
+            <strong>RIFTBOUND</strong>
+            <span>Thornwall · 18:42</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" type="button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <span class="notice-dot"></span>
+          </button>
+          <button class="icon-button" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2H12v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H5.8v-2.6H6a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L7.2 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+          </button>
+          <div class="level">LV 27</div>
+        </div>
+      </header>
+
+      <aside class="party-panel panel">
+        <div class="panel-heading">
+          <span>PARTY</span>
+          <button type="button" aria-label="Invite player">+</button>
+        </div>
+        <button class="party-member active" type="button">
+          <span class="avatar ava-ember">V</span>
+          <span class="member-copy"><strong>Veyra</strong><small>Ranger · 27</small></span>
+          <span class="status-health"><i style="width:92%"></i></span>
+        </button>
+        <button class="party-member" type="button">
+          <span class="avatar ava-slate">O</span>
+          <span class="member-copy"><strong>Orin</strong><small>Guardian · 26</small></span>
+          <span class="status-health"><i style="width:78%"></i></span>
+        </button>
+        <button class="party-member" type="button">
+          <span class="avatar ava-violet">M</span>
+          <span class="member-copy"><strong>Mira</strong><small>Mage · 25</small></span>
+          <span class="status-health"><i style="width:64%"></i></span>
+        </button>
+      </aside>
+
+      <section class="world" aria-label="World viewport">
+        <div class="world-sky"></div>
+        <div class="world-backdrop">
+          <div class="ridge ridge-one"></div>
+          <div class="ridge ridge-two"></div>
+          <div class="ruin ruin-one"><i></i><i></i><i></i></div>
+          <div class="ruin ruin-two"><i></i><i></i></div>
+        </div>
+        <div class="world-floor">
+          <div class="path"></div>
+          <div class="rock rock-a"></div>
+          <div class="rock rock-b"></div>
+          <div class="grass grass-a"></div>
+          <div class="grass grass-b"></div>
+        </div>
+        <div class="objective-marker" aria-label="Quest objective">
+          <span>RIFT CACHE</span>
+          <strong>124m</strong>
+        </div>
+        <div class="enemy" aria-label="Enemy enemy level 25">
+          <span class="enemy-name">Ash Wraith · Lv.25</span>
+          <span class="enemy-bar"><i></i></span>
+        </div>
+        <div class="player" aria-label="Player Veyra">
+          <span class="player-ring"></span>
+          <span class="player-body"></span>
+          <span class="player-name">Veyra</span>
+        </div>
+        <div class="compass" aria-label="Compass">
+          <span>W</span><strong>N</strong><span>E</span>
+        </div>
+      </section>
+
+      <aside class="quest-panel panel">
+        <div class="panel-heading">
+          <span>QUESTS</span>
+          <button type="button" aria-label="Collapse quest panel">−</button>
+        </div>
+        <article class="quest active">
+          <div class="quest-title"><span class="quest-diamond"></span><strong>The Hollow Gate</strong></div>
+          <p>Seal the unstable rifts</p>
+          <small><i></i> Rift fragments 3 / 5</small>
+        </article>
+        <article class="quest">
+          <div class="quest-title"><span class="quest-diamond side"></span><strong>Whispers Below</strong></div>
+          <p>Find Hadrin in the old mine</p>
+        </article>
+        <article class="quest">
+          <div class="quest-title"><span class="quest-diamond daily"></span><strong>Daily · Border Patrol</strong></div>
+          <p>Defeat Ashen raiders</p>
+          <small>8 / 12</small>
+        </article>
+      </aside>
+
+      <aside class="chat-panel panel" aria-label="Chat">
+        <div class="chat-tabs">
+          <button class="active" type="button">AREA</button>
+          <button type="button">PARTY</button>
+          <button type="button">GUILD</button>
+        </div>
+        <div class="chat-log" aria-live="polite">
+          <p><span>[World]</span> The border rift is spreading.</p>
+          <p><b>Mira:</b> Anyone farming the east gate?</p>
+          <p><b>Orin:</b> Holding it with 2 others.</p>
+          <p><em>Veyra has entered Thornwall.</em></p>
+        </div>
+        <label class="chat-input">
+          <span class="sr-only">Chat message</span>
+          <input type="text" placeholder="Send message..." />
+          <button type="button" aria-label="Send message">↗</button>
+        </label>
+      </aside>
+
+      <section class="player-status" aria-label="Character status">
+        <div class="portrait">
+          <span>27</span>
+        </div>
+        <div class="bars">
+          <div class="bar health"><span>HEALTH</span><strong>1,842 / 1,842</strong></div>
+          <div class="bar resource"><span>FOCUS</span><strong>620 / 720</strong></div>
+          <div class="bar exp"><i></i></div>
+        </div>
+      </section>
+
+      <nav class="action-bar" aria-label="Abilities">
+        <button type="button" class="ability ability-ready"><kbd>1</kbd><span class="icon bow"></span><small>Shot</small></button>
+        <button type="button" class="ability"><kbd>2</kbd><span class="icon bolt"></span><small>Volley</small></button>
+        <button type="button" class="ability"><kbd>3</kbd><span class="icon trap"></span><small>Snare</small></button>
+        <button type="button" class="ability cooldown"><kbd>4</kbd><span class="icon blink"></span><small>12.4</small></button>
+        <button type="button" class="ability ultimate"><kbd>R</kbd><span class="icon burst"></span><small>Rift</small></button>
+      </nav>
+
+      <div class="minimap" aria-label="Minimap">
+        <div class="map-lines"></div>
+        <span class="map-player"></span>
+        <span class="map-point point-a"></span>
+        <span class="map-point point-b"></span>
+        <div class="map-label">THORNWALL <strong>N</strong></div>
+      </div>
+
+      <button class="menu-button" type="button" aria-label="Open game menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
