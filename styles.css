@@ -147,9 +147,11 @@ button { color: inherit; }
 .status-health i { display: block; height: 100%; background: var(--green); }
 
 .world { position: relative; grid-column: 1 / -1; grid-row: 2 / 4; overflow: hidden; background: #6d7d70; }
+.world-render-canvas { position:absolute; z-index:0; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+.world-sky,.world-floor,.ridge,.ruin { display:none; }
 .world-sky { position: absolute; inset: 0 0 48%; background: linear-gradient(#74848a 0%, #9aa49a 72%, #798375 100%); }
 .world-sky::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 62% 28%, rgba(241,220,166,.22), transparent 14%), linear-gradient(115deg, transparent 55%, rgba(255,255,255,.06)); }
-.world-backdrop { position: absolute; inset: 0; }
+.world-backdrop { position: absolute; z-index:1; inset: 0; pointer-events:none; }
 .ridge { position: absolute; left: -5%; width: 110%; height: 25%; clip-path: polygon(0 100%,0 82%,8% 62%,18% 78%,29% 45%,42% 68%,53% 34%,68% 66%,79% 43%,91% 72%,100% 50%,100% 100%); }
 .ridge-one { top: 22%; background: #596b62; opacity: .9; }
 .ridge-two { top: 31%; background: #3e5147; opacity: .75; }

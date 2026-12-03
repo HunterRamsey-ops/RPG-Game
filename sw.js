@@ -1,4 +1,4 @@
-const CACHE = "riftbound-v10";
+const CACHE = "riftbound-v11";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./audio-manager.js",
   "./world-explorer.js",
   "./weather-system.js",
+  "./world-renderer.js",
   "./sandbox-mode.js",
   "./character-creator.js",
   "./manifest.webmanifest",

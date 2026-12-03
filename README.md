@@ -95,6 +95,11 @@ sinkholes. Storm visuals are procedural; unsafe conditions pause gathering and
 bounties. Expedition discoveries and the clock are saved locally. The Unreal
 prototype remains a separate graybox slice.
 
+The browser world viewport now renders a layered, biome-aware landscape with
+procedural terrain, atmospheric lighting, surface detail, and underwater
+scenery. It is still a 2D illustration rather than photorealistic 3D; the Unreal
+prototype remains the intended path for production-scale real-time rendering.
+
 The atlas includes original synthesized metal, lo-fi, trance, and classical-style
 music loops, seven biome ambiences, and six short exploration sound effects.
 All audio was synthesized for Riftbound without third-party samples or borrowed
