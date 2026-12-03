@@ -3,3 +3,15 @@ C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0
 C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.AssemblyInfo.cs
 C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.csproj.CoreCompileInputs.cache
 C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.sourcelink.json
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.exe
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.deps.json
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.runtimeconfig.json
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.runtimeconfig.dev.json
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.dll
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\bin\Debug\net8.0\Atlas.RPG.pdb
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.dll
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\refint\Atlas.RPG.dll
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.pdb
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.genruntimeconfig.cache
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\ref\Atlas.RPG.dll
+C:\Users\Admin\OneDrive\Documents\GitHub\RPG-Game\src\Atlas.RPG\obj\Debug\net8.0\Atlas.RPG.csproj.Up2Date

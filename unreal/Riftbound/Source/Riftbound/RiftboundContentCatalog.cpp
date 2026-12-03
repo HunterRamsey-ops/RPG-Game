@@ -21,14 +21,14 @@ const TArray<FRiftboundAbilityDefinition>& FRiftboundContentCatalog::GetStarterA
             { TEXT("spell.root_snare"), TEXT("Root Snare"), ERiftboundMagicSchool::Verdancy, 8.0f, 12.0f },
             { TEXT("spell.umbral_shard"), TEXT("Umbral Shard"), ERiftboundMagicSchool::Shadowcraft, 11.0f, 20.0f },
             { TEXT("spell.dawn_ray"), TEXT("Dawn Ray"), ERiftboundMagicSchool::Radiance, 9.0f, 16.0f },
-            { TEXT("spell.mending_light"), TEXT("Mending Light"), ERiftboundMagicSchool::Restoration, 12.0f, 0.0f },
-            { TEXT("spell.second_hand"), TEXT("Second Hand"), ERiftboundMagicSchool::Chronomancy, 14.0f, 0.0f },
+            { TEXT("spell.mending_light"), TEXT("Mending Light"), ERiftboundMagicSchool::Restoration, 12.0f, 25.0f },
+            { TEXT("spell.second_hand"), TEXT("Second Hand"), ERiftboundMagicSchool::Chronomancy, 14.0f, 3.0f },
             { TEXT("spell.gravity_well"), TEXT("Gravity Well"), ERiftboundMagicSchool::Graviturgy, 13.0f, 18.0f },
             { TEXT("spell.rune_burst"), TEXT("Rune Burst"), ERiftboundMagicSchool::Runecraft, 10.0f, 17.0f },
             { TEXT("spell.sanguine_mark"), TEXT("Sanguine Mark"), ERiftboundMagicSchool::Bloodcraft, 10.0f, 19.0f },
             { TEXT("spell.wisp_call"), TEXT("Wisp Call"), ERiftboundMagicSchool::Spiritcalling, 9.0f, 15.0f },
             { TEXT("spell.null_pulse"), TEXT("Null Pulse"), ERiftboundMagicSchool::Voidbinding, 12.0f, 21.0f },
-            { TEXT("spell.dreamstep"), TEXT("Dreamstep"), ERiftboundMagicSchool::Dreamweaving, 11.0f, 0.0f },
+            { TEXT("spell.dreamstep"), TEXT("Dreamstep"), ERiftboundMagicSchool::Dreamweaving, 11.0f, 600.0f },
             { TEXT("spell.rift_bolt"), TEXT("Rift Bolt"), ERiftboundMagicSchool::Riftcraft, 10.0f, 20.0f },
             { TEXT("skill.power_strike"), TEXT("Power Strike"), ERiftboundMagicSchool::Runecraft, 15.0f, 24.0f }
         };
@@ -42,6 +42,18 @@ const TArray<FRiftboundAbilityDefinition>& FRiftboundContentCatalog::GetStarterA
             Ability.Name = FText::FromString(Seed.Name);
             Ability.School = Seed.School;
             Ability.ResourceId = Ability.Id == TEXT("skill.power_strike") ? TEXT("stamina") : TEXT("mana");
+            if (Ability.Id == TEXT("spell.mending_light"))
+            {
+                Ability.Effect = ERiftboundAbilityEffect::HealSelf;
+            }
+            else if (Ability.Id == TEXT("spell.second_hand"))
+            {
+                Ability.Effect = ERiftboundAbilityEffect::RefreshCooldowns;
+            }
+            else if (Ability.Id == TEXT("spell.dreamstep"))
+            {
+                Ability.Effect = ERiftboundAbilityEffect::Blink;
+            }
             Ability.ResourceCost = Seed.Cost;
             Ability.Power = Seed.Power;
             Ability.bIsSpell = Ability.Id != TEXT("skill.power_strike");
@@ -89,4 +101,14 @@ FText FRiftboundWeaponDesign::GetDisplayName() const
         *Affinity.ToString(),
         *Material.ToString(),
         *Archetype.ToString()));
+}
+
+TArray<FRiftboundAbilityDefinition> URiftboundContentLibrary::GetStarterAbilities()
+{
+    return FRiftboundContentCatalog::GetStarterAbilities();
+}
+
+FRiftboundWeaponDesign URiftboundContentLibrary::GenerateWeaponDesign(int32 Seed)
+{
+    return FRiftboundContentCatalog::RollWeapon(Seed);
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Atlas.RPG")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0795be1012f5123d43c00654520f901c44696318")]
 [assembly: System.Reflection.AssemblyProductAttribute("Atlas.RPG")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Atlas.RPG")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

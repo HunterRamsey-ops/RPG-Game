@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
 #include "RiftboundContentCatalog.generated.h"
 
 UENUM(BlueprintType)
@@ -47,6 +48,15 @@ enum class ERiftboundProfession : uint8
     Building
 };
 
+UENUM(BlueprintType)
+enum class ERiftboundAbilityEffect : uint8
+{
+    Damage,
+    HealSelf,
+    Blink,
+    RefreshCooldowns
+};
+
 USTRUCT(BlueprintType)
 struct RIFTBOUND_API FRiftboundAbilityDefinition
 {
@@ -63,6 +73,9 @@ struct RIFTBOUND_API FRiftboundAbilityDefinition
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly)
     FName ResourceId = TEXT("mana");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    ERiftboundAbilityEffect Effect = ERiftboundAbilityEffect::Damage;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly)
     float ResourceCost = 10.0f;
@@ -106,4 +119,17 @@ class RIFTBOUND_API FRiftboundContentCatalog
 public:
     static const TArray<FRiftboundAbilityDefinition>& GetStarterAbilities();
     static FRiftboundWeaponDesign RollWeapon(int32 Seed);
+};
+
+UCLASS()
+class RIFTBOUND_API URiftboundContentLibrary : public UBlueprintFunctionLibrary
+{
+    GENERATED_BODY()
+
+public:
+    UFUNCTION(BlueprintPure, Category="Riftbound|Content")
+    static TArray<FRiftboundAbilityDefinition> GetStarterAbilities();
+
+    UFUNCTION(BlueprintPure, Category="Riftbound|Content")
+    static FRiftboundWeaponDesign GenerateWeaponDesign(int32 Seed);
 };

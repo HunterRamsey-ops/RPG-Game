@@ -1,5 +1,7 @@
 #include "RiftboundCraftingComponent.h"
 #include "Net/UnrealNetwork.h"
+#include <initializer_list>
+#include <utility>
 
 URiftboundCraftingComponent::URiftboundCraftingComponent()
 {
@@ -73,6 +75,29 @@ bool URiftboundCraftingComponent::TryBuild(FName RecipeId, FText& OutFailure)
     return CraftInternal(RecipeId, true, OutFailure);
 }
 
+void URiftboundCraftingComponent::RequestCraft(FName RecipeId)
+{
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        FText Failure;
+        if (!TryCraft(RecipeId, Failure))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Craft %s failed: %s"), *RecipeId.ToString(), *Failure.ToString());
+        }
+        return;
+    }
+    ServerCraft(RecipeId);
+}
+
+void URiftboundCraftingComponent::ServerCraft_Implementation(FName RecipeId)
+{
+    FText Failure;
+    if (!TryCraft(RecipeId, Failure))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Craft %s failed: %s"), *RecipeId.ToString(), *Failure.ToString());
+    }
+}
+
 bool URiftboundCraftingComponent::CraftInternal(FName RecipeId, bool bRequireBuildingRecipe, FText& OutFailure)
 {
     if (!GetOwner() || !GetOwner()->HasAuthority())
@@ -130,7 +155,7 @@ TArray<FRiftboundRecipe> URiftboundCraftingComponent::GetRecipes() const
     RecipeCatalog.GenerateValueArray(Result);
     Result.Sort([](const FRiftboundRecipe& Left, const FRiftboundRecipe& Right)
     {
-        return Left.Id.LexicalLess(Right.Id);
+        return Left.Id.ToString() < Right.Id.ToString();
     });
     return Result;
 }

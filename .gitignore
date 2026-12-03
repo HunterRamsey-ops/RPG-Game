@@ -3,3 +3,14 @@ bin/
 obj/
 **/bin/
 **/obj/
+
+# Unreal Engine generated files
+unreal/Riftbound/Binaries/
+unreal/Riftbound/DerivedDataCache/
+unreal/Riftbound/Intermediate/
+unreal/Riftbound/Saved/
+unreal/Riftbound/.vs/
+unreal/Riftbound/*.sln
+unreal/Riftbound/*.suo
+unreal/Riftbound/*.VC.db
+unreal/Riftbound/*.VC.VC.opendb

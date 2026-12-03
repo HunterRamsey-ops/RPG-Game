@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "RiftboundContentCatalog.h"
 #include "RiftboundAbilityComponent.generated.h"
 
 UCLASS(ClassGroup=(Riftbound), meta=(BlueprintSpawnableComponent))

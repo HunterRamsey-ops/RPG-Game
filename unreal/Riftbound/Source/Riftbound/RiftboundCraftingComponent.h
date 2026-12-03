@@ -52,6 +52,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Riftbound|Crafting")
     bool TryCraft(FName RecipeId, FText& OutFailure);
 
+    UFUNCTION(BlueprintCallable, Category="Riftbound|Crafting")
+    void RequestCraft(FName RecipeId);
+
+    UFUNCTION(Server, Reliable)
+    void ServerCraft(FName RecipeId);
+
     UFUNCTION(BlueprintCallable, Category="Riftbound|Building")
     bool TryBuild(FName RecipeId, FText& OutFailure);
 

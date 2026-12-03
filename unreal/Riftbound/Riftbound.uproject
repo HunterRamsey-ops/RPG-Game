@@ -3,17 +3,17 @@
   "EngineAssociation": "",
   "Category": "Games",
   "Description": "Riftbound cross-platform fantasy RPG",
+  "SupportedTargetPlatforms": [
+    "Win64",
+    "Android",
+    "IOS",
+    "Linux"
+  ],
   "Modules": [
     {
       "Name": "Riftbound",
       "Type": "Runtime",
       "LoadingPhase": "Default"
-    }
-  ],
-  "Plugins": [
-    {
-      "Name": "EnhancedInput",
-      "Enabled": true
     }
   ]
 }

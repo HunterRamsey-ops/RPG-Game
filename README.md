@@ -4,9 +4,9 @@ Riftbound is a cross-platform multiplayer RPG project.
 
 ## Platform targets
 
-- PC and desktop browsers through the responsive web interface
-- Android and iOS through the installable PWA interface
-- Xbox, PlayStation, and Nintendo Switch through a future engine port
+- PC through the responsive web interface and the Unreal prototype
+- Android and iOS through the installable PWA interface, with Unreal mobile targets scaffolded
+- Xbox, PlayStation, and Nintendo Switch as future Unreal ports requiring platform SDK access
 - Controller input is supported through the Web Gamepad API
 
 ## Run the web interface
@@ -23,6 +23,37 @@ dotnet run --project .\src\Atlas.RPG\Atlas.RPG.csproj
 
 The C# project contains the combat, character, ability, inventory, and progression systems.
 Platform-specific input is kept behind `IGameInput` so PC, mobile, and console adapters can reuse the same core.
+
+## Unreal Engine prototype
+
+An Unreal Engine 5 C++ prototype lives in [`unreal/Riftbound`](./unreal/Riftbound).
+Open `Riftbound.uproject` in an installed Unreal Engine 5.4+ version with the
+Visual Studio C++ game-development workload, allow it to generate project files,
+build the `RiftboundEditor` target, then press **Play**. The project creates a
+small procedural graybox biome at runtime; it uses only Unreal's built-in basic
+meshes and is intended to prove gameplay loops, not represent final art.
+
+Prototype controls: WASD / left stick to move, mouse / right stick to look,
+Space / gamepad south button to jump, V / gamepad menu to switch camera,
+M / left shoulder to cycle movement profiles, Shift / left-stick click to
+sprint, E / gamepad west button to gather or talk, Q / gamepad east button for
+Rift Bolt, R / right trigger for Mending Light, X / left trigger for Dreamstep,
+Z / gamepad view to refresh cooldowns, I to smelt an ingot, C / right shoulder
+to forge a sword, P to brew a potion, L to sew leather armor, O to inscribe a
+rune, and B / gamepad north button to build a timber wall. The default starter
+inventory is provided to exercise the recipes; resource nodes can be harvested
+nearby. Unreal's virtual joystick is enabled for mobile movement/look; dedicated
+touch action and menu controls still need to be built.
+
+The Unreal slice includes replicated character movement and inventory state,
+a dedicated-server target, wandering NPCs and hostile creatures, first-/third-
+person cameras, four movement profiles, recipe costs and profession XP, a
+data-driven spell seed catalog, and deterministic weapon-design combinations.
+It is **not yet** a production MMO backend: account/world persistence, large-
+scale server sharding, final character/creature/terrain assets, animations,
+voice/dialogue systems, mobile performance tuning, and platform certification
+remain future work. Console builds additionally require the relevant licensed
+platform SDKs and Unreal access.
 
 ## Character creation
 

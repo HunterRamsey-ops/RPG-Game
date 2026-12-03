@@ -1,8 +1,11 @@
 #include "RiftboundAbilityComponent.h"
 #include "RiftboundContentCatalog.h"
 #include "RiftboundCraftingComponent.h"
+#include "RiftboundPlayerCharacter.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
@@ -66,7 +69,7 @@ bool URiftboundAbilityComponent::UseAbilityAuthoritative(FName AbilityId, FText&
         }
     }
 
-    const URiftboundCraftingComponent* Crafting = GetOwner()->FindComponentByClass<URiftboundCraftingComponent>();
+    URiftboundCraftingComponent* Crafting = GetOwner()->FindComponentByClass<URiftboundCraftingComponent>();
     if (!Crafting || Crafting->GetCount(Ability->ResourceId) < FMath::CeilToInt(Ability->ResourceCost))
     {
         OutFailure = FText::FromString(FString::Printf(
@@ -75,18 +78,30 @@ bool URiftboundAbilityComponent::UseAbilityAuthoritative(FName AbilityId, FText&
         return false;
     }
 
-    if (!GetOwner()->FindComponentByClass<URiftboundCraftingComponent>()->ConsumeItem(
-        Ability->ResourceId,
-        FMath::CeilToInt(Ability->ResourceCost)))
+    if (Ability->Effect == ERiftboundAbilityEffect::HealSelf
+        && !Cast<ARiftboundPlayerCharacter>(GetOwner()))
+    {
+        OutFailure = FText::FromString(TEXT("This ability requires a player character."));
+        return false;
+    }
+    if (!Crafting->ConsumeItem(Ability->ResourceId, FMath::CeilToInt(Ability->ResourceCost)))
     {
         OutFailure = FText::FromString(TEXT("The ability resource could not be consumed."));
         return false;
     }
-    CooldownEnds.Add(AbilityId, Now + Ability->CooldownSeconds);
 
-    if (Ability->Power > 0.0f)
+    CooldownEnds.Add(AbilityId, Now + Ability->CooldownSeconds);
+    switch (Ability->Effect)
     {
-        AController* InstigatorController = GetOwner()->GetInstigatorController();
+    case ERiftboundAbilityEffect::Damage:
+    {
+        if (Ability->Power <= 0.0f)
+        {
+            break;
+        }
+
+        APawn* OwnerPawn = Cast<APawn>(GetOwner());
+        AController* InstigatorController = OwnerPawn ? OwnerPawn->GetController() : nullptr;
         FVector ViewLocation = GetOwner()->GetActorLocation() + FVector(0.0f, 0.0f, 70.0f);
         FRotator ViewRotation = GetOwner()->GetActorRotation();
         if (InstigatorController)
@@ -106,6 +121,27 @@ bool URiftboundAbilityComponent::UseAbilityAuthoritative(FName AbilityId, FText&
                 GetOwner(),
                 UDamageType::StaticClass());
         }
+        break;
+    }
+    case ERiftboundAbilityEffect::HealSelf:
+        CastChecked<ARiftboundPlayerCharacter>(GetOwner())->RestoreHealth(Ability->Power);
+        break;
+    case ERiftboundAbilityEffect::Blink:
+        {
+            const FVector Destination = GetOwner()->GetActorLocation()
+                + GetOwner()->GetActorForwardVector() * Ability->Power;
+            FHitResult TeleportHit;
+            GetOwner()->SetActorLocation(Destination, true, &TeleportHit, ETeleportType::TeleportPhysics);
+        }
+        break;
+    case ERiftboundAbilityEffect::RefreshCooldowns:
+        for (TPair<FName, double>& Cooldown : CooldownEnds)
+        {
+            Cooldown.Value = FMath::Max(Now, Cooldown.Value - Ability->Power);
+        }
+        break;
+    default:
+        break;
     }
 
     OutFailure = FText::GetEmpty();
