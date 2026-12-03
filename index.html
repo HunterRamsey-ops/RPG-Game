@@ -200,7 +200,9 @@
                   <div class="hero-body"></div>
                   <div class="hero-neck"></div>
                   <div class="hero-face">
+                    <span class="hero-brows"></span>
                     <span class="hero-eyes"></span>
+                    <span class="hero-mouth"></span>
                     <span class="hero-makeup"></span>
                     <span class="hero-tattoo"></span>
                     <span class="hero-beard"></span>
@@ -222,6 +224,13 @@
                 <span class="race-family" id="race-family">Cinder March</span>
               </div>
               <p class="race-lore" id="race-lore"></p>
+              <label class="field-label background-choice" for="character-background">What shaped your early life?
+                <select id="character-background"></select>
+              </label>
+              <article class="background-story" aria-live="polite">
+                <strong id="background-story-title"></strong>
+                <p id="background-story-text"></p>
+              </article>
               <div class="origin-heading path-heading">
                 <div><span class="section-label">THE FIRST CHAPTER IS YOURS</span><h3>Where did your road begin?</h3></div>
               </div>
@@ -246,6 +255,7 @@
               <label class="field-label">Face shape<select data-look="faceShape"><option value="oval">Oval</option><option value="angular">Angular</option><option value="round">Soft round</option><option value="long">Long</option></select></label>
               <label class="field-label">Eye color<select data-look="eyeColor"><option value="#80c4b8">Sea glass</option><option value="#c89b5b">Amber</option><option value="#88a8d1">Glacier</option><option value="#a77cbe">Amethyst</option><option value="#739768">Fern</option><option value="#d47759">Ember</option><option value="#d9d3c4">Silver</option></select></label>
               <label class="field-label">Eye shape<select data-look="eyeShape"><option value="almond">Almond</option><option value="wide">Wide</option><option value="hooded">Hooded</option></select></label>
+              <label class="field-label">Expression<select data-look="expression"><option value="neutral">Neutral</option><option value="smile">Warm smile</option><option value="determined">Determined</option><option value="frown">Concerned</option><option value="surprised">Surprised</option></select></label>
               <label class="field-label">Facial hair<select data-look="beard"><option value="none">None</option><option value="stubble">Stubble</option><option value="short">Short beard</option><option value="braided">Braided beard</option><option value="moustache">Moustache</option></select></label>
               <label class="field-label">Makeup<select data-look="makeup"><option value="none">None</option><option value="liner">Kohl liner</option><option value="warpaint">War paint</option><option value="glimmer">Rift shimmer</option><option value="freckles">Star freckles</option></select></label>
               <label class="field-label color-field">Makeup pigment<input data-look="makeupColor" type="color" value="#bd6259" /></label>
@@ -258,7 +268,14 @@
               <label class="field-label range-field">Stature<input data-look="stature" type="range" min="0" max="100" value="50" /><span data-range-value="stature">Average</span></label>
             </div>
             <div class="customize-fields loadout-fields" id="loadout-fields" role="tabpanel" hidden>
-              <label class="field-label">Calling<select id="character-class"><option>Ranger</option><option>Warrior</option><option>Rogue</option><option>Mage</option><option>Cleric</option><option>Warlock</option></select></label>
+              <div class="class-picker">
+                <label class="field-label" for="class-search">Search 200 callings
+                  <input id="class-search" type="search" placeholder="Try Rogue, Ember, or Ranger" autocomplete="off" />
+                </label>
+                <p class="class-catalog-count" id="class-count" aria-live="polite"></p>
+                <div class="class-list" id="class-list" role="group" aria-label="Choose one or more callings"></div>
+                <p class="loadout-note">Your first selection is your primary calling. Add any number of others; multiclass combinations are unrestricted.</p>
+              </div>
               <label class="field-label">Main-hand weapon<select data-gear="weapon"><option>Longbow</option><option>Iron longsword</option><option>Moonsteel daggers</option><option>Runed staff</option><option>Warhammer</option><option>Crystal focus</option><option>Hand crossbow</option></select></label>
               <label class="field-label">Headwear<select data-gear="head"><option>Hood down</option><option>Ranger's hood</option><option>Iron circlet</option><option>Feathered helm</option><option>None</option></select></label>
               <label class="field-label">Armor<select data-gear="armor"><option>Wayfarer leathers</option><option>Iron scale</option><option>Woven robes</option><option>Thorn guard</option><option>None</option></select></label>
@@ -280,6 +297,7 @@
       </section>
     </main>
     <script src="character-data.js"></script>
+    <script src="character-options.js"></script>
     <script src="character-creator.js"></script>
     <script src="script.js"></script>
   </body>

@@ -1,10 +1,11 @@
-const CACHE = "riftbound-v3";
+const CACHE = "riftbound-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./script.js",
   "./character-data.js",
+  "./character-options.js",
   "./character-creator.js",
   "./manifest.webmanifest"
 ];

@@ -1,5 +1,7 @@
 (() => {
   const catalog = window.RACE_CATALOG || [];
+  const backgrounds = window.BACKGROUND_CATALOG || [];
+  const classes = window.CLASS_CATALOG || [];
   const creator = document.querySelector("#character-creator");
   if (!creator) return;
 
@@ -10,9 +12,15 @@
   const raceTitle = document.querySelector("#race-title");
   const raceFamily = document.querySelector("#race-family");
   const raceLore = document.querySelector("#race-lore");
+  const backgroundInput = document.querySelector("#character-background");
+  const backgroundStoryTitle = document.querySelector("#background-story-title");
+  const backgroundStoryText = document.querySelector("#background-story-text");
   const pathsPanel = document.querySelector("#origin-paths");
   const questHook = document.querySelector("#quest-hook");
   const nameInput = document.querySelector("#character-name");
+  const classSearch = document.querySelector("#class-search");
+  const classList = document.querySelector("#class-list");
+  const classCount = document.querySelector("#class-count");
   const preview = document.querySelector("#character-preview");
   const feedback = document.querySelector("#creator-feedback");
   const lookInputs = [...creator.querySelectorAll("[data-look]")];
@@ -20,6 +28,7 @@
   const selectedTabs = [...creator.querySelectorAll("[data-custom-tab]")];
   let selectedRace = catalog[0] || null;
   let selectedPath = null;
+  let selectedClassIds = ["ranger-wildpath"];
 
   function setFeedback(message, isError = false) {
     feedback.textContent = message;
@@ -69,7 +78,85 @@
     preview.dataset.lineage = String(window.RACE_FAMILIES.findIndex((family) => family.family === race.family) + 1);
     buildRaceList(raceSearch.value);
     buildPaths(race);
+    renderBackgroundStory();
     setFeedback("Choose a first chapter. Each path gives you a different opening, contact, and keepsake.");
+  }
+
+  function populateBackgrounds() {
+    backgroundInput.replaceChildren();
+    for (const background of backgrounds) {
+      const option = document.createElement("option");
+      option.value = background.id;
+      option.textContent = background.name;
+      backgroundInput.append(option);
+    }
+    backgroundInput.value = backgrounds.some((entry) => entry.id === "peasant") ? "peasant" : backgrounds[0]?.id || "";
+  }
+
+  function renderBackgroundStory() {
+    const background = backgrounds.find((entry) => entry.id === backgroundInput.value);
+    if (!selectedRace || !background) {
+      backgroundStoryTitle.textContent = "";
+      backgroundStoryText.textContent = "";
+      return;
+    }
+    backgroundStoryTitle.textContent = `${selectedRace.name} · ${background.name}`;
+    backgroundStoryText.textContent =
+      `${selectedRace.spark} ${background.origin} ${background.turningPoint} ` +
+      `Now, ${background.contact} has sent you toward ${background.lead}. You carry ${background.keepsake}.`;
+  }
+
+  function updateClassSummary() {
+    const primary = classes.find((entry) => entry.id === selectedClassIds[0]);
+    if (!primary) return;
+    const additional = selectedClassIds.length > 1 ? ` +${selectedClassIds.length - 1}` : "";
+    document.querySelector(".preview-class").textContent =
+      `${primary.name.toUpperCase()}${additional} · LEVEL 1`;
+  }
+
+  function buildClassList(query = "") {
+    const search = query.trim().toLocaleLowerCase();
+    const matches = classes.filter((entry) =>
+      `${entry.name} ${entry.archetype} ${entry.discipline}`.toLocaleLowerCase().includes(search)
+    );
+    const scrollTop = classList.scrollTop;
+    classList.replaceChildren();
+    classCount.textContent = `${matches.length} shown · ${selectedClassIds.length} selected`;
+
+    for (const calling of matches) {
+      const selectedIndex = selectedClassIds.indexOf(calling.id);
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "class-option";
+      option.dataset.classId = calling.id;
+      option.setAttribute("aria-pressed", String(selectedIndex >= 0));
+      const name = document.createElement("span");
+      name.className = "class-option-name";
+      name.textContent = calling.name;
+      const marker = document.createElement("small");
+      marker.textContent = selectedIndex === 0 ? "PRIMARY" : selectedIndex > 0 ? "ADDED" : calling.archetype.toUpperCase();
+      option.append(name, marker);
+      option.addEventListener("click", () => toggleClass(calling));
+      classList.append(option);
+    }
+    classList.scrollTop = scrollTop;
+  }
+
+  function toggleClass(calling) {
+    const selectedIndex = selectedClassIds.indexOf(calling.id);
+    if (selectedIndex >= 0) {
+      if (selectedClassIds.length === 1) {
+        setFeedback("Keep at least one calling selected. Choose another before replacing your primary.", true);
+        return;
+      }
+      selectedClassIds.splice(selectedIndex, 1);
+    } else {
+      selectedClassIds.push(calling.id);
+    }
+    buildClassList(classSearch.value);
+    classList.querySelector(`[data-class-id="${calling.id}"]`)?.focus();
+    updateClassSummary();
+    setFeedback(`${calling.name} ${selectedIndex >= 0 ? "removed" : "added"}${selectedClassIds[0] === calling.id ? " as your primary calling" : ""}.`);
   }
 
   function buildPaths(race) {
@@ -185,9 +272,14 @@
       const saved = localStorage.getItem("riftbound-character-v1");
       if (!saved) return;
       const profile = JSON.parse(saved);
-      if (profile.version !== 1 || typeof profile.raceId !== "string") return;
+      if (![1, 2].includes(profile.version) || typeof profile.raceId !== "string") return;
       const race = catalog.find((entry) => entry.id === profile.raceId);
       if (race) selectRace(race);
+      if (typeof profile.backgroundId === "string" &&
+        backgrounds.some((entry) => entry.id === profile.backgroundId)) {
+        backgroundInput.value = profile.backgroundId;
+        renderBackgroundStory();
+      }
       if (race && typeof profile.path === "string") {
         const pathIndex = race.paths.findIndex((entry) => entry.title === profile.path);
         if (pathIndex >= 0) {
@@ -210,15 +302,24 @@
           if (valid) input.value = value;
         }
       }
-      if (typeof profile.className === "string") {
-        const classInput = document.querySelector("#character-class");
-        if ([...classInput.options].some((option) => option.value === profile.className)) {
-          classInput.value = profile.className;
+      if (Array.isArray(profile.classIds)) {
+        const validIds = profile.classIds.filter((id) => classes.some((entry) => entry.id === id));
+        if (typeof profile.primaryClassId === "string" && validIds.includes(profile.primaryClassId)) {
+          validIds.splice(validIds.indexOf(profile.primaryClassId), 1);
+          validIds.unshift(profile.primaryClassId);
         }
+        if (validIds.length > 0) selectedClassIds = [...new Set(validIds)];
+      } else if (typeof profile.className === "string") {
+        const legacyClass = classes.find((entry) =>
+          entry.archetype.toLocaleLowerCase() === profile.className.toLocaleLowerCase()
+        );
+        if (legacyClass) selectedClassIds = [legacyClass.id];
       }
       updatePreviewName();
       updateAppearance();
       updateGear();
+      buildClassList(classSearch.value);
+      updateClassSummary();
       if (selectedRace && selectedPath && typeof profile.name === "string" && profile.name.trim()) {
         applyCharacterToWorld(profile, true);
       }
@@ -239,14 +340,15 @@
 
   function applyCharacterToWorld(profile, announce) {
     const characterName = profile.name.trim();
-    const className = document.querySelector("#character-class").value;
+    const primaryClass = classes.find((entry) => entry.id === selectedClassIds[0]);
+    const className = primaryClass?.name || "Adventurer";
     document.querySelectorAll(".player-name").forEach((label) => { label.textContent = characterName; });
     document.querySelectorAll(".party-member.active .member-copy strong").forEach((label) => { label.textContent = characterName; });
     document.querySelector(".portrait span").textContent = characterName.slice(0, 1).toUpperCase();
-    document.querySelector(".party-member.active .member-copy small").textContent = `${className} · 1`;
+    document.querySelector(".party-member.active .member-copy small").textContent = `${primaryClass?.archetype || "Adventurer"} · 1`;
     document.querySelector(".level").textContent = "LV 1";
     document.querySelector(".player").setAttribute("aria-label", `Player ${characterName}`);
-    document.querySelector(".preview-class").textContent = `${className.toUpperCase()} · LEVEL 1`;
+    updateClassSummary();
     showOpeningQuest(selectedPath);
 
     if (announce) {
@@ -269,14 +371,21 @@
       setFeedback("Choose an ancestry and a first chapter to continue.", true);
       return;
     }
+    if (selectedClassIds.length === 0) {
+      setFeedback("Choose at least one calling before entering the world.", true);
+      return;
+    }
 
     const profile = {
-      version: 1,
+      version: 2,
       name: characterName,
       raceId: selectedRace.id,
       race: selectedRace.name,
+      backgroundId: backgroundInput.value,
       path: selectedPath.title,
-      className: document.querySelector("#character-class").value,
+      classIds: [...selectedClassIds],
+      primaryClassId: selectedClassIds[0],
+      expression: creator.querySelector('[data-look="expression"]').value,
       appearance: Object.fromEntries(lookInputs.map((input) => [input.dataset.look, input.value])),
       loadout: Object.fromEntries(gearInputs.map((input) => [input.dataset.gear, input.value]))
     };
@@ -295,6 +404,8 @@
   }
 
   raceSearch.addEventListener("input", () => buildRaceList(raceSearch.value));
+  backgroundInput.addEventListener("change", renderBackgroundStory);
+  classSearch.addEventListener("input", () => buildClassList(classSearch.value));
   nameInput.addEventListener("input", updatePreviewName);
   lookInputs.forEach((input) => input.addEventListener("input", updateAppearance));
   gearInputs.forEach((input) => input.addEventListener("input", updateGear));
@@ -304,10 +415,6 @@
   document.querySelector("#close-character-creator").addEventListener("click", closeCreator);
   document.querySelector("#cancel-character").addEventListener("click", closeCreator);
   document.querySelector("#save-character").addEventListener("click", saveCharacter);
-  document.querySelector("#character-class").addEventListener("change", (event) => {
-    document.querySelector(".preview-class").textContent = `${event.target.value.toUpperCase()} · LEVEL 1`;
-  });
-
   document.querySelector("#randomize-character").addEventListener("click", () => {
     for (const input of [...lookInputs, ...gearInputs]) {
       if (input.type === "color") {
@@ -340,6 +447,13 @@
     console.error(`Character creator expected 100 ancestries but loaded ${catalog.length}.`);
     setFeedback(`Character catalog error: expected 100 ancestries, found ${catalog.length}.`, true);
   }
+  if (classes.length !== 200) {
+    console.error(`Character creator expected 200 callings but loaded ${classes.length}.`);
+    setFeedback(`Calling catalog error: expected 200, found ${classes.length}.`, true);
+  }
+  populateBackgrounds();
+  buildClassList();
+  updateClassSummary();
   buildRaceList();
   if (selectedRace) selectRace(selectedRace);
   updateAppearance();

@@ -58,6 +58,10 @@ platform SDKs and Unreal access.
 ## Character creation
 
 Open **Create Character** in the game screen to choose from 100 original ancestries,
-each with a distinct lore hook and three selectable opening-story paths. Appearance,
-calling, weapons, armor, and other equipment choices update the preview and are saved
-locally in the browser. The creator supports keyboard, touch, and responsive layouts.
+each with a distinct lore hook and three selectable opening-story paths. Twelve
+backgrounds combine with each ancestry to generate 1,200 distinct origin stories.
+Choose from 200 archetype-and-discipline callings and freely multiclass; the first
+selected calling is primary. Appearance includes selectable facial expressions, and
+weapons, armor, and other equipment update the preview. Character profiles are saved
+locally, with existing version-1 profiles still supported. The creator supports
+keyboard, touch, and responsive layouts.
