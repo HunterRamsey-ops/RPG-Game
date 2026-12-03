@@ -36,16 +36,45 @@ public static class CharacterClasses
             StartingAbilities = abilities,
             LevelUnlocks = new Dictionary<int, IReadOnlyCollection<string>>
             {
-                [3] = new[] { name == "Ranger" ? "skill.hunters_mark" : "skill.execute" },
-                [5] = new[] { name == "Mage" ? "spell.meteor" : "skill.whirlwind" },
+                [3] = name switch
+                {
+                    "Warrior" => new[] { "skill.execute" },
+                    "Rogue" => new[] { "skill.poison_blade" },
+                    "Mage" => new[] { "spell.arcane_shield" },
+                    "Cleric" => new[] { "spell.blessing" },
+                    "Warlock" => new[] { "spell.curse_of_weakness" },
+                    _ => Array.Empty<string>()
+                },
+                [5] = name switch
+                {
+                    "Warrior" => new[] { "skill.berserk" },
+                    "Rogue" => new[] { "skill.shadowstep" },
+                    "Mage" => new[] { "spell.chain_lightning" },
+                    "Ranger" => new[] { "skill.volley" },
+                    "Cleric" => new[] { "spell.resurrection" },
+                    "Warlock" => new[] { "spell.hellfire" },
+                    _ => Array.Empty<string>()
+                },
                 [8] = name switch
                 {
-                    "Rogue" => new[] { "power.assassinate" },
                     "Warrior" => new[] { "power.titan_slam" },
-                    "Mage" => new[] { "power.arcane_singularity" },
-                    _ => new[] { "power.unbreakable" }
+                    "Rogue" => new[] { "power.assassinate" },
+                    "Mage" => new[] { "spell.meteor" },
+                    "Ranger" => new[] { "power.beast_bond" },
+                    "Cleric" => new[] { "spell.divine_judgment" },
+                    "Warlock" => new[] { "power.soul_harvest" },
+                    _ => Array.Empty<string>()
                 },
-                [12] = new[] { name == "Mage" ? "spell.time_stop" : "skill.thousand_cuts" }
+                [12] = name switch
+                {
+                    "Warrior" => new[] { "skill.whirlwind" },
+                    "Rogue" => new[] { "skill.thousand_cuts" },
+                    "Mage" => new[] { "spell.time_stop" },
+                    "Ranger" => new[] { "skill.rain_of_arrows" },
+                    "Cleric" => new[] { "spell.sanctuary" },
+                    "Warlock" => new[] { "spell.doom" },
+                    _ => Array.Empty<string>()
+                }
             }
         };
 
@@ -56,7 +85,7 @@ public static class CharacterClasses
     public static readonly CharacterClass Mage = Class("Mage", "Arcane power and elemental devastation.", AttributeType.Intellect,
         "spell.fireball", "spell.frost_bolt");
     public static readonly CharacterClass Ranger = Class("Ranger", "Ranged pressure and battlefield control.", AttributeType.Dexterity,
-        "skill.aimed_shot", "skill.volley");
+        "skill.aimed_shot", "skill.hunters_mark");
     public static readonly CharacterClass Cleric = Class("Cleric", "Holy damage and restorative magic.", AttributeType.Wisdom,
         "spell.heal", "spell.smite");
     public static readonly CharacterClass Warlock = Class("Warlock", "Shadow magic and forbidden bargains.", AttributeType.Charisma,

@@ -2,7 +2,6 @@ using Atlas.RPG.Abilities;
 using Atlas.RPG.Characters;
 using Atlas.RPG.Combat;
 using Atlas.RPG.Core;
-using Atlas.RPG.Data;
 using Atlas.RPG.Items;
 using Atlas.RPG.Items.Armors;
 using Atlas.RPG.Items.Potions;

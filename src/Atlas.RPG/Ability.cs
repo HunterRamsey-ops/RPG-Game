@@ -52,9 +52,9 @@ public sealed class AbilityOutcome
 /// </summary>
 public abstract class Ability
 {
-    public required string Id { get; init; }
-    public required string Name { get; init; }
-    public required string Description { get; init; }
+    public string Id { get; init; } = string.Empty;
+    public string Name { get; init; } = "Unnamed Ability";
+    public string Description { get; init; } = string.Empty;
 
     public abstract AbilityCategory Category { get; }
 

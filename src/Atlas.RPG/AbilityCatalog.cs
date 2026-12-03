@@ -2,6 +2,7 @@ using Atlas.RPG.Abilities.Powers;
 using Atlas.RPG.Abilities.Skills;
 using Atlas.RPG.Abilities.Spells;
 using Atlas.RPG.Core;
+using Atlas.RPG.Characters;
 
 namespace Atlas.RPG.Abilities;
 

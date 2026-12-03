@@ -13,7 +13,7 @@ public class PlayerCharacter : Combatant
 {
     private readonly Dictionary<string, Ability> _spellbook = new();
     private readonly Dictionary<EquipmentSlot, ItemBase?> _equipment = new();
-    private readonly Dictionary<ResourceType, Dictionary<ResourceType, double>> _cooldowns = new();
+    private readonly Dictionary<ResourceType, Dictionary<string, double>> _cooldowns = new();
 
     public required CharacterClass Class { get; init; }
 
@@ -57,7 +57,7 @@ public class PlayerCharacter : Combatant
         }
         foreach (ResourceType type in Enum.GetValues<ResourceType>())
         {
-            _cooldowns[type] = new Dictionary<ResourceType, double>();
+            _cooldowns[type] = new Dictionary<string, double>();
         }
     }
 
@@ -106,9 +106,12 @@ public class PlayerCharacter : Combatant
         foreach (ItemBase? item in _equipment.Values)
         {
             if (item is null) continue;
-            foreach (var (attribute, amount) in item.AttributeBonuses)
+            if (item is ArmorBase armor)
             {
-                Attributes.AddBonus(attribute, amount);
+                foreach (var (attribute, amount) in armor.AttributeBonuses)
+                {
+                    Attributes.AddBonus(attribute, amount);
+                }
             }
         }
     }
@@ -202,7 +205,9 @@ public class PlayerCharacter : Combatant
 
     public int GetCooldown(Ability ability) => ability.Cooldown <= 0
         ? 0
-        : (int)Math.Ceiling(ability.Cooldown);
+        : _cooldowns[ResourceType.Focus].TryGetValue(ability.Id, out double turns)
+            ? (int)Math.Ceiling(turns)
+            : 0;
 
     /// <summary>
     /// Ticks every cooldown down by one turn, ignoring the ability identity because
@@ -225,9 +230,6 @@ public class PlayerCharacter : Combatant
         if (turns <= 0) return;
         _cooldowns[ResourceType.Focus][ability.Id] = turns;
     }
-
-    private int GetCooldown(Ability ability) =>
-        _cooldowns[ResourceType.Focus].TryGetValue(ability.Id, out double t) ? (int)Math.Ceiling(t) : 0;
 
     // ---- Experience and levelling ----------------------------------------
 

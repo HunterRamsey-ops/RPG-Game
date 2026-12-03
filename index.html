@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11171b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <title>Riftbound MMO Wireframe</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -19,6 +23,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button class="create-character-button" id="open-character-creator" type="button">CREATE CHARACTER</button>
           <button class="icon-button" type="button" aria-label="Notifications">
             <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
             <span class="notice-dot"></span>
@@ -137,12 +142,19 @@
       </section>
 
       <nav class="action-bar" aria-label="Abilities">
-        <button type="button" class="ability ability-ready"><kbd>1</kbd><span class="icon bow"></span><small>Shot</small></button>
-        <button type="button" class="ability"><kbd>2</kbd><span class="icon bolt"></span><small>Volley</small></button>
-        <button type="button" class="ability"><kbd>3</kbd><span class="icon trap"></span><small>Snare</small></button>
-        <button type="button" class="ability cooldown"><kbd>4</kbd><span class="icon blink"></span><small>12.4</small></button>
-        <button type="button" class="ability ultimate"><kbd>R</kbd><span class="icon burst"></span><small>Rift</small></button>
+        <button type="button" class="ability ability-ready" data-action="1"><kbd>1</kbd><span class="icon bow"></span><small>Shot</small></button>
+        <button type="button" class="ability" data-action="2"><kbd>2</kbd><span class="icon bolt"></span><small>Volley</small></button>
+        <button type="button" class="ability" data-action="3"><kbd>3</kbd><span class="icon trap"></span><small>Snare</small></button>
+        <button type="button" class="ability cooldown" data-action="4"><kbd>4</kbd><span class="icon blink"></span><small>12.4</small></button>
+        <button type="button" class="ability ultimate" data-action="5"><kbd>R</kbd><span class="icon burst"></span><small>Rift</small></button>
       </nav>
+
+      <div class="touch-controls" aria-label="Touch movement controls">
+        <button class="move-pad" type="button" aria-label="Movement pad">
+          <span class="move-knob"></span>
+        </button>
+        <button class="touch-interact" type="button" aria-label="Interact">A</button>
+      </div>
 
       <div class="minimap" aria-label="Minimap">
         <div class="map-lines"></div>
@@ -155,7 +167,120 @@
       <button class="menu-button" type="button" aria-label="Open game menu">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
+
+      <section class="character-creator" id="character-creator" aria-labelledby="creator-title" hidden>
+        <header class="creator-header">
+          <div>
+            <h1 id="creator-title">Make a life worth remembering</h1>
+            <p>Choose an ancestry. Decide what you owe the world. Make the face it will remember.</p>
+          </div>
+          <button class="creator-close" id="close-character-creator" type="button" aria-label="Close character creation">×</button>
+        </header>
+
+        <div class="creator-layout">
+          <aside class="race-browser">
+            <div class="race-browser-heading">
+              <div><h2>Choose an ancestry</h2><span><b id="race-count">100</b> playable peoples</span></div>
+              <label class="sr-only" for="race-search">Search ancestries</label>
+              <input id="race-search" type="search" placeholder="Search name or origin" autocomplete="off" />
+            </div>
+            <div class="race-list" id="race-list" role="listbox" aria-label="Playable ancestries"></div>
+            <p class="race-empty" id="race-empty" hidden>No ancestries match that search.</p>
+          </aside>
+
+          <section class="origin-workbench" aria-label="Character origin and preview">
+            <div class="character-preview-wrap">
+              <div class="preview-caption"><span>YOUR ADVENTURER</span><span class="preview-class">RANGER · LEVEL 1</span></div>
+              <div class="character-preview" id="character-preview">
+                <div class="preview-atmosphere"></div>
+                <div class="preview-crest" id="preview-crest">A</div>
+                <div class="hero-figure">
+                  <div class="hero-cape"></div>
+                  <div class="hero-heritage"></div>
+                  <div class="hero-body"></div>
+                  <div class="hero-neck"></div>
+                  <div class="hero-face">
+                    <span class="hero-eyes"></span>
+                    <span class="hero-makeup"></span>
+                    <span class="hero-tattoo"></span>
+                    <span class="hero-beard"></span>
+                    <span class="hero-scar"></span>
+                    <span class="hero-piercing"></span>
+                    <span class="hero-hair"></span>
+                  </div>
+                  <div class="hero-gear"></div>
+                  <div class="hero-weapon"></div>
+                </div>
+                <div class="preview-name" id="preview-name">New adventurer</div>
+                <div class="preview-ancestry" id="preview-ancestry">Choose an ancestry to begin</div>
+              </div>
+            </div>
+
+            <div class="origin-copy">
+              <div class="origin-heading">
+                <div><span class="section-label">THE PEOPLE YOU COME FROM</span><h2 id="race-title">Ashenborn</h2></div>
+                <span class="race-family" id="race-family">Cinder March</span>
+              </div>
+              <p class="race-lore" id="race-lore"></p>
+              <div class="origin-heading path-heading">
+                <div><span class="section-label">THE FIRST CHAPTER IS YOURS</span><h3>Where did your road begin?</h3></div>
+              </div>
+              <div class="origin-paths" id="origin-paths" role="group" aria-label="Choose your backstory"></div>
+              <div class="quest-hook" id="quest-hook"></div>
+            </div>
+          </section>
+
+          <aside class="customize-panel">
+            <div class="customize-heading"><h2>Shape your hero</h2><button id="randomize-character" type="button">Surprise me</button></div>
+            <label class="field-label character-name-field">Character name
+              <input id="character-name" type="text" maxlength="24" placeholder="Name your hero" autocomplete="off" />
+            </label>
+            <div class="customize-tabs" role="tablist" aria-label="Character customization">
+              <button type="button" class="selected" role="tab" aria-selected="true" data-custom-tab="appearance">Appearance</button>
+              <button type="button" role="tab" aria-selected="false" data-custom-tab="loadout">Loadout</button>
+            </div>
+            <div class="customize-fields" id="appearance-fields" role="tabpanel">
+              <label class="field-label">Skin tone<select data-look="skin"><option value="#a96f58">Warm umber</option><option value="#d6aa82">Sunlit bronze</option><option value="#ecc9a2">Pale gold</option><option value="#806052">Deep walnut</option><option value="#a6b6ae">Moonstone</option><option value="#748d82">Moss green</option><option value="#bc8583">Rose ash</option><option value="#61758b">Storm blue</option></select></label>
+              <label class="field-label">Hair style<select data-look="hairStyle"><option value="long">Wind-tossed</option><option value="crop">Short crop</option><option value="braid">War braid</option><option value="curl">Cloud curls</option><option value="shaved">Shaved sides</option><option value="crown">Crown braids</option><option value="none">No hair</option></select></label>
+              <label class="field-label color-field">Hair color<input data-look="hairColor" type="color" value="#302821" /></label>
+              <label class="field-label">Face shape<select data-look="faceShape"><option value="oval">Oval</option><option value="angular">Angular</option><option value="round">Soft round</option><option value="long">Long</option></select></label>
+              <label class="field-label">Eye color<select data-look="eyeColor"><option value="#80c4b8">Sea glass</option><option value="#c89b5b">Amber</option><option value="#88a8d1">Glacier</option><option value="#a77cbe">Amethyst</option><option value="#739768">Fern</option><option value="#d47759">Ember</option><option value="#d9d3c4">Silver</option></select></label>
+              <label class="field-label">Eye shape<select data-look="eyeShape"><option value="almond">Almond</option><option value="wide">Wide</option><option value="hooded">Hooded</option></select></label>
+              <label class="field-label">Facial hair<select data-look="beard"><option value="none">None</option><option value="stubble">Stubble</option><option value="short">Short beard</option><option value="braided">Braided beard</option><option value="moustache">Moustache</option></select></label>
+              <label class="field-label">Makeup<select data-look="makeup"><option value="none">None</option><option value="liner">Kohl liner</option><option value="warpaint">War paint</option><option value="glimmer">Rift shimmer</option><option value="freckles">Star freckles</option></select></label>
+              <label class="field-label color-field">Makeup pigment<input data-look="makeupColor" type="color" value="#bd6259" /></label>
+              <label class="field-label">Tattoos<select data-look="tattoo"><option value="none">None</option><option value="sigil">Ancestral sigil</option><option value="constellation">Star map</option><option value="vines">Thornwork</option><option value="bands">Oath bands</option></select></label>
+              <label class="field-label color-field">Ink color<input data-look="tattooColor" type="color" value="#24443f" /></label>
+              <label class="field-label">Tattoo placement<select data-look="tattooPlacement"><option value="face">Face</option><option value="temple">Temple</option><option value="neck">Neck</option></select></label>
+              <label class="field-label">Scars<select data-look="scar"><option value="none">None</option><option value="brow">Brow</option><option value="cheek">Cheek</option><option value="lip">Lip</option></select></label>
+              <label class="field-label">Piercings<select data-look="piercing"><option value="none">None</option><option value="ear">Ear cuffs</option><option value="nose">Nose ring</option><option value="brow">Brow ring</option></select></label>
+              <label class="field-label range-field">Build<input data-look="build" type="range" min="0" max="100" value="50" /><span data-range-value="build">Balanced</span></label>
+              <label class="field-label range-field">Stature<input data-look="stature" type="range" min="0" max="100" value="50" /><span data-range-value="stature">Average</span></label>
+            </div>
+            <div class="customize-fields loadout-fields" id="loadout-fields" role="tabpanel" hidden>
+              <label class="field-label">Calling<select id="character-class"><option>Ranger</option><option>Warrior</option><option>Rogue</option><option>Mage</option><option>Cleric</option><option>Warlock</option></select></label>
+              <label class="field-label">Main-hand weapon<select data-gear="weapon"><option>Longbow</option><option>Iron longsword</option><option>Moonsteel daggers</option><option>Runed staff</option><option>Warhammer</option><option>Crystal focus</option><option>Hand crossbow</option></select></label>
+              <label class="field-label">Headwear<select data-gear="head"><option>Hood down</option><option>Ranger's hood</option><option>Iron circlet</option><option>Feathered helm</option><option>None</option></select></label>
+              <label class="field-label">Armor<select data-gear="armor"><option>Wayfarer leathers</option><option>Iron scale</option><option>Woven robes</option><option>Thorn guard</option><option>None</option></select></label>
+              <label class="field-label">Shoulders<select data-gear="shoulders"><option>Travel mantle</option><option>Fur mantle</option><option>Gilded pauldrons</option><option>Rift-woven shawl</option><option>None</option></select></label>
+              <label class="field-label">Back piece<select data-gear="back"><option>Weathered cloak</option><option>Feathered cape</option><option>Banner of home</option><option>None</option></select></label>
+              <label class="field-label">Gloves<select data-gear="gloves"><option>Reinforced wraps</option><option>Leather gloves</option><option>Iron gauntlets</option><option>None</option></select></label>
+              <label class="field-label">Footwear<select data-gear="boots"><option>Trail boots</option><option>Greaves</option><option>Softstep shoes</option><option>None</option></select></label>
+              <label class="field-label">Adornment<select data-gear="adornment"><option>Wayfinder pendant</option><option>Family signet</option><option>Ear chains</option><option>None</option></select></label>
+              <label class="field-label">Armor dye<input data-gear="dye" type="color" value="#495d50" /></label>
+              <p class="loadout-note">Your starting kit is cosmetic in this character-creation preview. Combat stats come from your calling and game progression.</p>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="creator-footer">
+          <span id="creator-feedback" role="status">Your origin choice shapes your opening quest.</span>
+          <div><button class="creator-cancel" id="cancel-character" type="button">Back to world</button><button class="creator-submit" id="save-character" type="button">Save character &amp; enter world</button></div>
+        </footer>
+      </section>
     </main>
+    <script src="character-data.js"></script>
+    <script src="character-creator.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

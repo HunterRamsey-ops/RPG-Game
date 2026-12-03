@@ -1,0 +1,9 @@
+{
+  "name": "Riftbound",
+  "short_name": "Riftbound",
+  "description": "Cross-platform multiplayer RPG interface",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11171b",
+  "theme_color": "#11171b"
+}
