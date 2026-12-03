@@ -131,7 +131,12 @@
     world.setAttribute("aria-label", `${realm.name}, ${biome?.name || "uncharted"} world viewport`);
     window.RiftboundAudio?.setTheme(realm.biome, realm.isUnderwater);
     window.dispatchEvent(new CustomEvent("riftbound:realm-changed", {
-      detail: { realmId: realm.id, biomeId: realm.biome, realmName: realm.name }
+      detail: {
+        realmId: realm.id,
+        biomeId: realm.biome,
+        realmName: realm.name,
+        isUnderwater: realm.isUnderwater
+      }
     }));
   }
 
@@ -576,12 +581,12 @@
     appendWorldMessage(`You descended from ${surface.name} into ${depth.name}.`);
   }
 
-  function returnToSurface() {
+  function returnToSurface(feedbackMessage = "") {
     const depth = getCurrentRealm();
     const surface = realms.find((realm) => realm.id === depth?.surfaceRealmId);
     if (!depth?.isUnderwater || !surface) {
       setFeedback("You are not in a mapped underwater realm.", true);
-      return;
+      return false;
     }
     currentRealmId = surface.id;
     unlockedWaypointIds.add(surface.id);
@@ -590,9 +595,11 @@
     updateCurrentLocation();
     const saved = saveExpedition();
     renderAtlas();
+    if (feedbackMessage) setFeedback(feedbackMessage);
     reportSaveFailure(saved);
     window.RiftboundAudio?.playEffect("travel");
     appendWorldMessage(`You returned to the surface above ${surface.name}.`);
+    return true;
   }
 
   function fastTravelToSelected() {
@@ -634,6 +641,9 @@
     reportSaveFailure(saved);
     window.RiftboundAudio?.playEffect("treasure");
     appendWorldMessage(`Hidden treasure found in ${realm.name}: ${realm.treasure}.`);
+    window.dispatchEvent(new CustomEvent("riftbound:treasure-recovered", {
+      detail: { realmId: realm.id, isUnderwater: realm.isUnderwater }
+    }));
   }
 
   function openAtlas() {
@@ -661,6 +671,9 @@
       activeBiomeId = realm.biome;
       selectRealm(realm, "map");
       return true;
+    },
+    returnToSurface(feedbackMessage) {
+      return returnToSurface(feedbackMessage);
     }
   };
 

@@ -97,6 +97,14 @@
           <p class="weather-advisory" id="weather-advisory" role="alert" hidden></p>
           <button id="advance-weather" type="button">Wait 1 hour</button>
           <p class="weather-feedback" id="weather-feedback" role="status"></p>
+          <div class="deepwater-meter" id="deepwater-meter" hidden>
+            <div class="deepwater-meter-heading"><span>OXYGEN RESERVE</span><strong id="oxygen-time">02:00</strong></div>
+            <div class="oxygen-track" id="oxygen-track" role="progressbar" aria-label="Oxygen reserve" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <i id="oxygen-fill"></i>
+            </div>
+            <p id="deepwater-rank">Depthcraft · Rank 1</p>
+          </div>
+          <p class="deepwater-feedback" id="deepwater-feedback" role="status" hidden></p>
         </aside>
         <div class="objective-marker" aria-label="Quest objective">
           <span>RIFT CACHE</span>
@@ -165,6 +173,32 @@
           <p class="frontier-statline"><span>Known realms <strong id="frontier-explored">0</strong></span><span>Renown <strong id="frontier-renown">0</strong></span><span>Homestead <strong id="frontier-homestead">No land claimed</strong></span></p>
           <p class="frontier-resources" id="frontier-resources" aria-live="polite">Materials: none gathered.</p>
           <p class="frontier-crafted" id="frontier-crafted" aria-live="polite">Made: nothing yet.</p>
+        </section>
+        <section class="frontier-mastery" aria-labelledby="frontier-mastery-title">
+          <header><h3 id="frontier-mastery-title">Discipline mastery</h3><span>Insight grows through action</span></header>
+          <div class="mastery-grid">
+            <div class="mastery-track">
+              <div><span>Wayfinding</span><strong id="mastery-wayfinding-rank">Rank 1 · Trailhand</strong></div>
+              <progress id="mastery-wayfinding-progress" max="100" value="0" aria-label="Wayfinding insight"></progress>
+              <small id="mastery-wayfinding-insight">0 / 100 insight</small>
+            </div>
+            <div class="mastery-track">
+              <div><span>Fieldcraft</span><strong id="mastery-fieldcraft-rank">Rank 1 · Gatherer</strong></div>
+              <progress id="mastery-fieldcraft-progress" max="100" value="0" aria-label="Fieldcraft insight"></progress>
+              <small id="mastery-fieldcraft-insight">0 / 100 insight</small>
+            </div>
+            <div class="mastery-track">
+              <div><span>Artifice</span><strong id="mastery-artisan-rank">Rank 1 · Tinker</strong></div>
+              <progress id="mastery-artisan-progress" max="100" value="0" aria-label="Artifice insight"></progress>
+              <small id="mastery-artisan-insight">0 / 100 insight</small>
+            </div>
+            <div class="mastery-track">
+              <div><span>Deepwater</span><strong id="mastery-deepwater-rank">Rank 1 · Diver</strong></div>
+              <progress id="mastery-deepwater-progress" max="100" value="0" aria-label="Deepwater insight"></progress>
+              <small id="mastery-deepwater-insight">0 / 100 insight</small>
+            </div>
+          </div>
+          <p class="mastery-perk" id="mastery-perk">Rank 2 perks: Fieldcraft yields +1; Artifice saves 1 ingredient; Wayfinding grants +5 contract renown; Deepwater adds 30 seconds of oxygen.</p>
         </section>
         <div class="frontier-actions">
           <button type="button" id="sandbox-explore"><strong>Explore</strong><span>Travel, dive, and uncover another realm.</span></button>
@@ -462,6 +496,7 @@
     <script src="weather-system.js"></script>
     <script src="world-renderer.js"></script>
     <script src="sandbox-mode.js"></script>
+    <script src="deepwater-system.js"></script>
     <script src="character-creator.js"></script>
     <script src="script.js"></script>
   </body>

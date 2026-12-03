@@ -36,6 +36,12 @@
       cost: { shell: 2, herbs: 2 }
     }
   };
+  const masteryTracks = {
+    wayfinding: ["Trailhand", "Pathfinder", "Cartographer", "Worldwalker"],
+    fieldcraft: ["Gatherer", "Forager", "Outfitter", "Wildkeeper"],
+    artisan: ["Tinker", "Smith", "Artisan", "Master Artisan"],
+    deepwater: ["Diver", "Tidewalker", "Abyssal Scout", "Abyssal Veteran"]
+  };
   const storageKey = "riftbound-campaign-v1";
   const questPanel = document.querySelector("#quest-panel");
   if (!questPanel) return;
@@ -70,7 +76,7 @@
 
   function createInitialState() {
     return {
-      version: 1,
+      version: 2,
       storyComplete: false,
       visitedStoryRoutes: [],
       resources: Object.fromEntries(Object.keys(resourceNames).map((name) => [name, 0])),
@@ -78,7 +84,12 @@
       homesteadLevel: 0,
       renown: 0,
       completedBounties: 0,
-      exploredRealmIds: []
+      exploredRealmIds: [],
+      mastery: {
+        xp: { wayfinding: 0, fieldcraft: 0, artisan: 0, deepwater: 0 },
+        visitedRealmIds: [],
+        deepwaterRealmIds: []
+      }
     };
   }
 
@@ -92,7 +103,7 @@
       const saved = localStorage.getItem(storageKey);
       if (!saved) return;
       const parsed = JSON.parse(saved);
-      if (!parsed || parsed.version !== 1) return;
+      if (!parsed || ![1, 2].includes(parsed.version)) return;
 
       const realmIds = new Set((window.RIFTBOUND_REALMS || []).map((realm) => realm.id));
       const nextState = createInitialState();
@@ -117,6 +128,17 @@
       nextState.exploredRealmIds = Array.isArray(parsed.exploredRealmIds)
         ? [...new Set(parsed.exploredRealmIds.filter((id) => realmIds.has(id)))]
         : [];
+      const savedMastery = parsed.mastery || {};
+      for (const track of Object.keys(nextState.mastery.xp)) {
+        const xp = Number(savedMastery.xp?.[track]);
+        nextState.mastery.xp[track] = Number.isSafeInteger(xp) && xp >= 0 ? Math.min(xp, 1000000) : 0;
+      }
+      nextState.mastery.visitedRealmIds = Array.isArray(savedMastery.visitedRealmIds)
+        ? [...new Set(savedMastery.visitedRealmIds.filter((id) => realmIds.has(id)))]
+        : [];
+      nextState.mastery.deepwaterRealmIds = Array.isArray(savedMastery.deepwaterRealmIds)
+        ? [...new Set(savedMastery.deepwaterRealmIds.filter((id) => realmIds.has(id)))]
+        : [];
       state = nextState;
     } catch (error) {
       console.error("Could not restore campaign and frontier progress.", error);
@@ -135,6 +157,56 @@
       setStatus("Story progress could not be saved. Check browser storage before continuing.", true, storyFeedback);
       return false;
     }
+  }
+
+  function masteryProfile(track) {
+    let remaining = state.mastery.xp[track];
+    let level = 1;
+    let nextRank = 100;
+    while (remaining >= nextRank) {
+      remaining -= nextRank;
+      level += 1;
+      nextRank += 50;
+    }
+    const titles = masteryTracks[track];
+    return {
+      level,
+      title: titles[Math.min(level - 1, titles.length - 1)],
+      progress: remaining,
+      nextRank
+    };
+  }
+
+  function renderMastery() {
+    for (const track of Object.keys(masteryTracks)) {
+      const profile = masteryProfile(track);
+      document.querySelector(`#mastery-${track}-rank`).textContent = `Rank ${profile.level} · ${profile.title}`;
+      const progress = document.querySelector(`#mastery-${track}-progress`);
+      progress.max = profile.nextRank;
+      progress.value = profile.progress;
+      document.querySelector(`#mastery-${track}-insight`).textContent =
+        `${profile.progress} / ${profile.nextRank} insight`;
+    }
+  }
+
+  function awardMastery(track, amount, realmId) {
+    if (!masteryTracks[track] || !Number.isSafeInteger(amount) || amount <= 0) return "";
+    if (realmId) {
+      const awardedRealms = track === "wayfinding"
+        ? state.mastery.visitedRealmIds
+        : state.mastery.deepwaterRealmIds;
+      if (awardedRealms.includes(realmId)) return "";
+      awardedRealms.push(realmId);
+    }
+
+    const previousLevel = masteryProfile(track).level;
+    state.mastery.xp[track] = Math.min(1000000, state.mastery.xp[track] + amount);
+    const profile = masteryProfile(track);
+    renderMastery();
+    saveState();
+    return profile.level > previousLevel
+      ? ` ${track[0].toLocaleUpperCase()}${track.slice(1)} mastery reached Rank ${profile.level} (${profile.title}).`
+      : "";
   }
 
   function fragmentCount() {
@@ -226,8 +298,13 @@
 
     const recipe = recipes[craftChoice.value];
     if (recipe) {
-      craftCost.textContent = `Requires ${formatCost(recipe.cost)}.`;
-      craftButton.disabled = !hasResources(recipe.cost);
+      const displayedCost = { ...recipe.cost };
+      if (masteryProfile("artisan").level >= 2) {
+        const discountedMaterial = Object.keys(displayedCost).find((name) => displayedCost[name] > 1);
+        if (discountedMaterial) displayedCost[discountedMaterial] -= 1;
+      }
+      craftCost.textContent = `Requires ${formatCost(displayedCost)}${masteryProfile("artisan").level >= 2 ? " · Artifice discount" : ""}.`;
+      craftButton.disabled = !hasResources(displayedCost);
     }
     const timberCost = 4 + state.homesteadLevel * 3;
     const stoneCost = 2 + state.homesteadLevel * 2;
@@ -239,6 +316,7 @@
     const unsafeWeather = window.RiftboundWeather?.getCurrentCondition?.().unsafe === true;
     gatherButton.disabled = unsafeWeather;
     document.querySelector("#sandbox-bounty").disabled = unsafeWeather;
+    renderMastery();
   }
 
   function formatCost(cost) {
@@ -254,8 +332,10 @@
   }
 
   function recordRealmChange(event) {
-    const { realmId, biomeId, realmName } = event.detail || {};
+    const { realmId, biomeId, realmName, isUnderwater } = event.detail || {};
     if (!realmId) return;
+    awardMastery("wayfinding", 25, realmId);
+    if (isUnderwater === true) awardMastery("deepwater", 80, realmId);
     if (state.storyComplete) {
       if (state.exploredRealmIds.includes(realmId)) return;
       state.exploredRealmIds.push(realmId);
@@ -295,23 +375,32 @@
     }
     const biomeId = world.dataset.biome;
     const yields = biomeYields[biomeId] || biomeYields.plains;
-    for (const [name, amount] of yields) state.resources[name] += amount;
+    const bonus = Math.floor(masteryProfile("fieldcraft").level / 2);
+    const collected = yields.map(([name, amount]) => [name, amount + bonus]);
+    for (const [name, amount] of collected) state.resources[name] += amount;
+    const masteryNote = awardMastery("fieldcraft", 20);
     renderFrontier();
     saveState();
-    setStatus(`Gathered ${formatCost(Object.fromEntries(yields))} in ${biomeId}. Choose another realm to find different materials.`);
+    setStatus(`Gathered ${formatCost(Object.fromEntries(collected))} in ${biomeId}. Choose another realm to find different materials.${masteryNote}`);
   }
 
   function craftSelectedRecipe() {
     const recipe = recipes[craftChoice.value];
-    if (!recipe || !hasResources(recipe.cost)) {
+    const cost = recipe ? { ...recipe.cost } : {};
+    if (recipe && masteryProfile("artisan").level >= 2) {
+      const discountedMaterial = Object.keys(cost).find((name) => cost[name] > 1);
+      if (discountedMaterial) cost[discountedMaterial] -= 1;
+    }
+    if (!recipe || !hasResources(cost)) {
       setStatus("You do not have the materials for that recipe yet. Gather here or travel to a resource-rich biome.", true);
       return;
     }
-    spendResources(recipe.cost);
+    spendResources(cost);
     state.crafted[craftChoice.value] += 1;
+    const masteryNote = awardMastery("artisan", 35);
     renderFrontier();
     saveState();
-    setStatus(`Crafted ${recipe.name}. Your materials and workshop record have been saved.`);
+    setStatus(`Crafted ${recipe.name}. Your materials and workshop record have been saved.${masteryNote}`);
   }
 
   function expandHomestead() {
@@ -322,9 +411,10 @@
     }
     spendResources(cost);
     state.homesteadLevel += 1;
+    const masteryNote = awardMastery("artisan", 50);
     renderFrontier();
     saveState();
-    setStatus(`Your homestead reaches tier ${state.homesteadLevel}. The next expansion will need more materials.`);
+    setStatus(`Your homestead reaches tier ${state.homesteadLevel}. The next expansion will need more materials.${masteryNote}`);
   }
 
   function completeBounty() {
@@ -334,12 +424,14 @@
     }
     const biomeId = world.dataset.biome;
     const reward = (biomeYields[biomeId] || biomeYields.plains)[0][0];
-    state.renown += 25;
+    const renownReward = 25 + Math.max(0, masteryProfile("wayfinding").level - 1) * 5;
+    state.renown += renownReward;
     state.completedBounties += 1;
     state.resources[reward] += 1;
+    const masteryNote = awardMastery("fieldcraft", 30);
     renderFrontier();
     saveState();
-    setStatus(`Bounty complete: earned 25 renown and 1 ${reward}. The local contract board will have another lead.`);
+    setStatus(`Bounty complete: earned ${renownReward} renown and 1 ${reward}. The local contract board will have another lead.${masteryNote}`);
   }
 
   function openStoryRoute(event) {
@@ -351,6 +443,7 @@
   loadState();
   renderCampaign();
   renderFrontier();
+  renderMastery();
   if (state.storyComplete) {
     document.querySelector("#world-state").hidden = false;
     document.querySelector(".objective-marker").hidden = true;
@@ -383,6 +476,10 @@
   buildButton.addEventListener("click", expandHomestead);
   document.querySelector("#sandbox-bounty").addEventListener("click", completeBounty);
   window.addEventListener("riftbound:realm-changed", recordRealmChange);
+  window.addEventListener("riftbound:treasure-recovered", (event) => {
+    const { isUnderwater } = event.detail || {};
+    if (isUnderwater === true) awardMastery("deepwater", 25);
+  });
   window.addEventListener("riftbound:weather-changed", (event) => {
     renderFrontier();
     if (event.detail?.unsafe && state.storyComplete) {
@@ -394,6 +491,11 @@
     if (frontierPanel.hidden) openFrontier();
     gatherResources();
   });
+  window.RiftboundMastery = {
+    getRank(track) {
+      return masteryTracks[track] ? masteryProfile(track).level : 1;
+    }
+  };
   document.addEventListener("keydown", (event) => {
     const isEditingText = event.target instanceof HTMLElement &&
       (event.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName));

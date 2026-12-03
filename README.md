@@ -100,6 +100,14 @@ procedural terrain, atmospheric lighting, surface detail, and underwater
 scenery. It is still a 2D illustration rather than photorealistic 3D; the Unreal
 prototype remains the intended path for production-scale real-time rendering.
 
+The Living Frontier now tracks original Wayfinding, Fieldcraft, Artifice, and
+Deepwater mastery. Exploring new realms, gathering, bounties, crafting, building,
+and recovering deepwater caches grant insight; higher ranks improve gathering,
+crafting costs, contract rewards, or oxygen capacity. Deepwater dives have a
+two-minute oxygen reserve at the first rank and return the player to the surface
+when depleted. Existing version-1 campaign saves migrate with all previous
+progress intact.
+
 The atlas includes original synthesized metal, lo-fi, trance, and classical-style
 music loops, seven biome ambiences, and six short exploration sound effects.
 All audio was synthesized for Riftbound without third-party samples or borrowed
