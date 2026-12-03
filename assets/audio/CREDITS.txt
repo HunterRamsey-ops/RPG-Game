@@ -1,0 +1,9 @@
+Riftbound original audio
+
+The music loops, biome ambience, and short sound effects in this directory were
+procedurally synthesized for the Riftbound project. They contain no third-party
+recordings, samples, or borrowed compositions. No external attribution or
+third-party music permission is required for these files.
+
+The "metal", "lofi", "trance", and "classical" labels describe original
+genre-inspired sound design, not reproductions of existing songs or recordings.

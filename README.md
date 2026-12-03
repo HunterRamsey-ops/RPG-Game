@@ -55,6 +55,17 @@ voice/dialogue systems, mobile performance tuning, and platform certification
 remain future work. Console builds additionally require the relevant licensed
 platform SDKs and Unreal access.
 
+## Post-story sandbox
+
+The browser campaign begins with three of five rift fragments recovered. Travel
+to the two marked realms, then seal the Hollow Gate to unlock **The Living
+Frontier**. After the finale, the main objective and enemy clear from the scene;
+the world remains open for non-linear atlas exploration, biome-based gathering,
+crafting, repeatable local bounties, and homestead expansion. Materials, crafted
+items, renown, visited realms, story completion, and building tiers persist in
+local browser storage. Press **E** or use the touch interact control to gather
+while roaming. This is a playable browser prototype, not a connected MMO service.
+
 ## Character creation
 
 Open **Create Character** in the game screen to choose from 100 original ancestries,
@@ -65,3 +76,27 @@ selected calling is primary. Appearance includes selectable facial expressions, 
 weapons, armor, and other equipment update the preview. Character profiles are saved
 locally, with existing version-1 profiles still supported. The creator supports
 keyboard, touch, and responsive layouts.
+
+## World atlas, mounts, and audio
+
+Open **World Atlas** to browse the 150 cataloged realms across plains, jungle,
+mountains, arctic, desert, wetlands, and ocean biomes. The browser map is a
+playable exploration wireframe: select a realm, choose a mount or vessel, travel,
+and search for a realm-specific hidden cache. Ten underwater realms begin
+uncharted; diving from an ocean surface reveals its paired deepwater realm, where
+additional caches can be recovered. Visiting a realm unlocks a persistent fast-travel
+waypoint. Each selection also generates a deterministic shaded-relief map with
+biome-specific colors, elevation contours, rivers, a route, and a location marker.
+These browser maps are procedural illustrations, not satellite data or production
+3D terrain. Regional weather advances with the world clock and follows biome
+patterns from fair skies through heavy rain, hail, snow, and severe events,
+including tornadoes, hurricanes, tsunamis, earthquakes, volcanic eruptions, and
+sinkholes. Storm visuals are procedural; unsafe conditions pause gathering and
+bounties. Expedition discoveries and the clock are saved locally. The Unreal
+prototype remains a separate graybox slice.
+
+The atlas includes original synthesized metal, lo-fi, trance, and classical-style
+music loops, seven biome ambiences, and six short exploration sound effects.
+All audio was synthesized for Riftbound without third-party samples or borrowed
+compositions, so no external music permissions or attribution are required.
+See [`assets/audio/CREDITS.txt`](./assets/audio/CREDITS.txt).

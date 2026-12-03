@@ -75,9 +75,8 @@ window.addEventListener("gamepadconnected", (event) => {
   console.info(`Gamepad connected: ${event.gamepad.id}`);
 });
 
-function moveCreatorFocus(direction) {
-  const creator = document.querySelector("#character-creator");
-  const controls = [...creator.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled)")]
+function moveOverlayFocus(direction, overlay) {
+  const controls = [...overlay.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled)")]
     .filter((control) => control.getClientRects().length > 0);
   if (controls.length === 0) return;
   const current = controls.indexOf(document.activeElement);
@@ -87,20 +86,45 @@ function moveCreatorFocus(direction) {
 
 function handleCreatorGamepadButton(index) {
   const creator = document.querySelector("#character-creator");
-  if (creator.hidden) return false;
+  const atlas = document.querySelector("#world-atlas");
+  const frontier = document.querySelector("#frontier-panel");
+  const questPanel = document.querySelector("#quest-panel");
+  const overlay = !creator.hidden
+    ? creator
+    : !atlas.hidden
+      ? atlas
+      : !frontier.hidden
+        ? frontier
+        : document.body.classList.contains("quests-open")
+          ? questPanel
+          : null;
+  if (!overlay) return false;
   if (index === 0) {
     document.activeElement?.click?.();
   } else if (index === 1) {
-    document.querySelector("#close-character-creator").click();
+    if (overlay === creator) document.querySelector("#close-character-creator").click();
+    else if (overlay === atlas) document.querySelector("#close-world-atlas").click();
+    else if (overlay === frontier) document.querySelector("#close-frontier").click();
+    else document.querySelector("#close-quests").click();
   } else if (index === 12) {
-    moveCreatorFocus(-1);
+    moveOverlayFocus(-1, overlay);
   } else if (index === 13) {
-    moveCreatorFocus(1);
-  } else if (index === 4 || index === 5) {
+    moveOverlayFocus(1, overlay);
+  } else if (overlay === creator && (index === 4 || index === 5)) {
     const tabs = [...creator.querySelectorAll("[data-custom-tab]")];
     tabs[index === 4 ? 0 : 1].click();
   } else if (index === 9) {
-    document.querySelector("#save-character").click();
+    if (overlay === creator) {
+      document.querySelector("#save-character").click();
+    } else if (overlay === atlas) {
+      const action = atlas.querySelector("#dive-realm:not([hidden])") ||
+        atlas.querySelector("#surface-realm:not([hidden])") ||
+        atlas.querySelector("#travel-realm:not(:disabled)") ||
+        atlas.querySelector("#search-treasure:not(:disabled)");
+      action?.click();
+    } else {
+      document.activeElement?.click?.();
+    }
   }
   return true;
 }

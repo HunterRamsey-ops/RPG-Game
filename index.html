@@ -19,11 +19,15 @@
           </div>
           <div>
             <strong>RIFTBOUND</strong>
-            <span>Thornwall · 18:42</span>
+            <span id="current-location">Thornwall · Plains</span>
           </div>
         </div>
         <div class="top-actions">
-          <button class="create-character-button" id="open-character-creator" type="button">CREATE CHARACTER</button>
+          <button class="create-character-button" id="open-character-creator" type="button" aria-label="Create character"><span class="wide-label">CREATE CHARACTER</span><span class="compact-label">HERO</span></button>
+          <button class="world-atlas-button" id="open-world-atlas" type="button" aria-label="Open World Atlas"><span class="wide-label">WORLD ATLAS</span><span class="compact-label">ATLAS</span></button>
+          <button class="quest-toggle" id="open-quests" type="button" aria-controls="quest-panel" aria-expanded="false">JOURNAL</button>
+          <button class="frontier-button" id="open-frontier" type="button" aria-controls="frontier-panel" aria-expanded="false" hidden>FRONTIER</button>
+          <button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false">SOUND OFF</button>
           <button class="icon-button" type="button" aria-label="Notifications">
             <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
             <span class="notice-dot"></span>
@@ -57,13 +61,18 @@
         </button>
       </aside>
 
-      <section class="world" aria-label="World viewport">
+      <section class="world" aria-label="World viewport" data-biome="plains">
         <div class="world-sky"></div>
         <div class="world-backdrop">
           <div class="ridge ridge-one"></div>
           <div class="ridge ridge-two"></div>
           <div class="ruin ruin-one"><i></i><i></i><i></i></div>
           <div class="ruin ruin-two"><i></i><i></i></div>
+          <div class="homestead-build" id="homestead-build" hidden aria-label="Player homestead">
+            <span class="homestead-roof"></span>
+            <span class="homestead-wall"></span>
+            <span class="homestead-name">YOUR WAYSTATION</span>
+          </div>
         </div>
         <div class="world-floor">
           <div class="path"></div>
@@ -72,6 +81,22 @@
           <div class="grass grass-a"></div>
           <div class="grass grass-b"></div>
         </div>
+        <div class="weather-effects" id="weather-effects" data-weather="clear" aria-hidden="true">
+          <span class="weather-clouds"></span>
+          <span class="weather-precipitation"></span>
+          <span class="weather-hazard"></span>
+        </div>
+        <aside class="weather-hud" id="weather-hud" aria-label="Regional weather and forecast">
+          <div class="weather-reading" aria-live="polite" aria-atomic="true">
+            <span id="world-clock">DAY 01 · 08:00</span>
+            <strong id="weather-name">Clear skies</strong>
+          </div>
+          <p id="weather-description">Light winds, open visibility, and a calm horizon.</p>
+          <p class="weather-next" id="weather-next"></p>
+          <p class="weather-advisory" id="weather-advisory" role="alert" hidden></p>
+          <button id="advance-weather" type="button">Wait 1 hour</button>
+          <p class="weather-feedback" id="weather-feedback" role="status"></p>
+        </aside>
         <div class="objective-marker" aria-label="Quest objective">
           <span>RIFT CACHE</span>
           <strong>124m</strong>
@@ -88,18 +113,29 @@
         <div class="compass" aria-label="Compass">
           <span>W</span><strong>N</strong><span>E</span>
         </div>
+        <div class="world-state" id="world-state" hidden>THE GATE IS SEALED · THE FRONTIER IS YOURS</div>
       </section>
 
-      <aside class="quest-panel panel">
+      <aside class="quest-panel panel" id="quest-panel" aria-labelledby="quest-panel-title">
         <div class="panel-heading">
-          <span>QUESTS</span>
-          <button type="button" aria-label="Collapse quest panel">−</button>
+          <span id="quest-panel-title">QUESTS</span>
+          <button id="toggle-quest-content" type="button" aria-controls="campaign-quests epilogue-entry" aria-expanded="true" aria-label="Collapse quest panel">−</button>
+          <button class="quest-close" id="close-quests" type="button" aria-label="Close quest journal">×</button>
         </div>
-        <article class="quest active">
+        <div id="campaign-quests">
+        <article class="quest active" id="campaign-story">
           <div class="quest-title"><span class="quest-diamond"></span><strong>The Hollow Gate</strong></div>
-          <p>Seal the unstable rifts</p>
-          <small><i></i> Rift fragments 3 / 5</small>
+          <p>Follow two unstable traces before the final breach.</p>
+          <small><i></i> Rift fragments <span id="story-fragment-count">3 / 5</span></small>
         </article>
+        <button class="story-route" type="button" data-story-route="realm-031">
+          <span>Jade Canopy Reach</span><small id="story-route-realm-031">Rift trace · uncharted</small>
+        </button>
+        <button class="story-route" type="button" data-story-route="realm-051">
+          <span>Ironspine Reach</span><small id="story-route-realm-051">Rift trace · uncharted</small>
+        </button>
+        <button class="story-final" id="complete-main-story" type="button" disabled>Seal the Hollow Gate</button>
+        <p class="story-feedback" id="story-feedback" role="status">Two unstable traces remain. Travel to their marked realms to uncover the final rift fragments.</p>
         <article class="quest">
           <div class="quest-title"><span class="quest-diamond side"></span><strong>Whispers Below</strong></div>
           <p>Find Hadrin in the old mine</p>
@@ -109,7 +145,43 @@
           <p>Defeat Ashen raiders</p>
           <small>8 / 12</small>
         </article>
+        </div>
+        <article class="quest epilogue-entry" id="epilogue-entry" hidden>
+          <div class="quest-title"><span class="quest-diamond"></span><strong>The Hollow Gate is sealed</strong></div>
+          <p>The rifts are quiet. The roads, seas, and people beyond them are yours to shape.</p>
+          <button class="story-final" id="open-frontier-from-quest" type="button">Open the frontier</button>
+        </article>
       </aside>
+      <button class="quest-backdrop" id="quest-backdrop" type="button" aria-label="Close quest journal" hidden></button>
+
+      <aside class="frontier-panel" id="frontier-panel" role="dialog" aria-modal="true" aria-labelledby="frontier-title" tabindex="-1" hidden>
+        <header class="frontier-heading">
+          <div><h2 id="frontier-title">The Living Frontier</h2><p>The crisis is over. Make a life on your own terms.</p></div>
+          <button id="close-frontier" type="button" aria-label="Close frontier journal">×</button>
+        </header>
+        <section class="frontier-log" aria-label="World state">
+          <p id="frontier-narrative" aria-live="polite">The border roads are open again. New trails begin wherever you choose.</p>
+          <p class="frontier-statline"><span>Known realms <strong id="frontier-explored">0</strong></span><span>Renown <strong id="frontier-renown">0</strong></span><span>Homestead <strong id="frontier-homestead">No land claimed</strong></span></p>
+          <p class="frontier-resources" id="frontier-resources" aria-live="polite">Materials: none gathered.</p>
+          <p class="frontier-crafted" id="frontier-crafted" aria-live="polite">Made: nothing yet.</p>
+        </section>
+        <div class="frontier-actions">
+          <button type="button" id="sandbox-explore"><strong>Explore</strong><span>Travel, dive, and uncover another realm.</span></button>
+          <button type="button" id="sandbox-gather"><strong>Gather here</strong><span>Collect materials suited to this biome.</span></button>
+          <label class="atlas-field" for="sandbox-recipe">Crafting bench
+            <select id="sandbox-recipe">
+              <option value="field-kit">Wayfarer's field kit · 3 timber, 2 fiber</option>
+              <option value="riftblade">Rift-forged blade · 3 ore, 2 timber</option>
+              <option value="tide-charm">Tideglass charm · 2 shell, 2 herbs</option>
+            </select>
+          </label>
+          <button type="button" id="sandbox-craft"><strong>Craft selected recipe</strong><span id="sandbox-craft-cost">Gather the listed materials first.</span></button>
+          <button type="button" id="sandbox-build"><strong>Build a homestead</strong><span id="sandbox-build-cost">First hearth · 4 timber, 2 stone</span></button>
+          <button type="button" id="sandbox-bounty"><strong>Take a local bounty</strong><span>Hunt the threat named for your current realm.</span></button>
+        </div>
+        <p class="frontier-status" id="frontier-status" role="status">Choose any activity. Your discoveries and workshop progress are saved on this device.</p>
+      </aside>
+      <button class="frontier-backdrop" id="frontier-backdrop" type="button" aria-label="Close frontier journal" hidden></button>
 
       <aside class="chat-panel panel" aria-label="Chat">
         <div class="chat-tabs">
@@ -161,7 +233,7 @@
         <span class="map-player"></span>
         <span class="map-point point-a"></span>
         <span class="map-point point-b"></span>
-        <div class="map-label">THORNWALL <strong>N</strong></div>
+        <div class="map-label"><span id="map-region-name">THORNWALL</span><strong>N</strong></div>
       </div>
 
       <button class="menu-button" type="button" aria-label="Open game menu">
@@ -295,9 +367,99 @@
           <div><button class="creator-cancel" id="cancel-character" type="button">Back to world</button><button class="creator-submit" id="save-character" type="button">Save character &amp; enter world</button></div>
         </footer>
       </section>
+
+      <section class="world-atlas" id="world-atlas" aria-labelledby="atlas-title" hidden>
+        <header class="atlas-header">
+          <div>
+            <h1 id="atlas-title">Beyond the known map</h1>
+            <p>Chart 150 realms across seven biomes. Sail the open water; dive to find what the charts leave out.</p>
+          </div>
+          <button class="creator-close" id="close-world-atlas" type="button" aria-label="Close world atlas">×</button>
+        </header>
+        <div class="atlas-layout">
+          <aside class="atlas-explorer">
+            <label class="atlas-search" for="realm-search">Find a realm
+              <input id="realm-search" type="search" placeholder="Search mapped places" autocomplete="off" />
+            </label>
+            <p class="atlas-realm-count" id="realm-count" aria-live="polite"></p>
+            <div class="biome-filters" id="biome-filters" role="group" aria-label="Filter realms by biome"></div>
+            <div class="realm-list" id="realm-list" role="listbox" aria-label="Mapped realms"></div>
+            <p class="realm-empty" id="realm-empty" hidden>No realms match this search.</p>
+          </aside>
+
+          <section class="atlas-map-panel" aria-label="Realm map and details">
+            <div class="atlas-map-heading">
+              <div>
+                <h2 id="realm-title">Thornwall</h2>
+                <p id="realm-description"></p>
+              </div>
+              <div class="realm-coordinate">
+                <span id="realm-biome">PLAINS</span>
+                <strong id="realm-coordinate">REALM 001 / 150</strong>
+              </div>
+            </div>
+            <div class="terrain-map-frame">
+              <canvas id="terrain-map" width="720" height="440" role="img" aria-label="Generated shaded-relief map of Thornwall"></canvas>
+            </div>
+            <div class="atlas-map" id="realm-map" role="group" aria-label="Choose a realm on the map"></div>
+            <div class="map-legend">
+              <span>Bright cells are charted; green-edged cells are visited waypoints.</span>
+              <span>Muted ocean depths must be discovered by diving.</span>
+            </div>
+          </section>
+
+          <aside class="atlas-travel-panel">
+            <h2>Plan your passage</h2>
+            <label class="atlas-field" for="mount-choice">Mount or vessel
+              <select id="mount-choice"></select>
+            </label>
+            <p class="mount-note" id="mount-note"></p>
+            <div class="fast-travel">
+              <label class="atlas-field" for="fast-travel-choice">Fast travel · discovered waypoints
+                <select id="fast-travel-choice"></select>
+              </label>
+              <button id="fast-travel" type="button" disabled>Fast travel</button>
+              <p>Visit a realm once to unlock its waypoint. Discovered waypoints remain available between journeys.</p>
+            </div>
+            <div class="atlas-actions">
+              <button class="atlas-primary-action" id="travel-realm" type="button">Travel to realm</button>
+              <button id="dive-realm" type="button" hidden>Dive below</button>
+              <button id="surface-realm" type="button" hidden>Return to surface</button>
+              <button id="search-treasure" type="button" disabled>Search for a hidden cache</button>
+            </div>
+            <p class="atlas-feedback" id="atlas-feedback" role="status">Choose a destination to begin your expedition.</p>
+
+            <section class="atlas-audio" aria-labelledby="area-audio-title">
+              <h3 id="area-audio-title">Area soundscape</h3>
+              <label class="atlas-field" for="music-style">Music style
+                <select id="music-style">
+                  <option value="auto">Match this area</option>
+                  <option value="metal">Metal</option>
+                  <option value="lofi">Lo-fi</option>
+                  <option value="trance">Trance</option>
+                  <option value="classical">Classical</option>
+                </select>
+              </label>
+              <label class="volume-field" for="music-volume">Volume <output id="volume-value" for="music-volume">40%</output>
+                <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.4" />
+              </label>
+              <p id="audio-status" aria-live="polite">Sound is off. Enable it when you are ready to hear the area.</p>
+              <a href="./assets/audio/CREDITS.txt" target="_blank" rel="noreferrer">Audio source and credits</a>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <audio id="music-audio" loop preload="none" aria-hidden="true"></audio>
+      <audio id="ambience-audio" loop preload="none" aria-hidden="true"></audio>
     </main>
     <script src="character-data.js"></script>
     <script src="character-options.js"></script>
+    <script src="world-data.js"></script>
+    <script src="audio-manager.js"></script>
+    <script src="world-explorer.js"></script>
+    <script src="weather-system.js"></script>
+    <script src="sandbox-mode.js"></script>
     <script src="character-creator.js"></script>
     <script src="script.js"></script>
   </body>
